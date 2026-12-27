@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b14">
+<title>JARVIS MINI 2.0</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:radial-gradient(circle at center,#10283b 0%,#050b14 65%,#02050a 100%);
+  color:#d9f7ff;
+  font-family:Arial,sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+}
+.app{width:100%;max-width:500px;text-align:center}
+h1{
+  color:#65e5ff;
+  letter-spacing:5px;
+  font-size:30px;
+  text-shadow:0 0 18px #00bfff;
+  margin-bottom:5px
+}
+.subtitle{color:#8baab9;font-size:12px;letter-spacing:3px}
+.reactor{
+  width:210px;height:210px;
+  border:2px solid #36dfff;
+  border-radius:50%;
+  margin:35px auto;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px #00bfff, inset 0 0 25px #00bfff55;
+  animation:pulse 3s infinite;
+}
+.core{
+  width:125px;height:125px;border-radius:50%;
+  background:radial-gradient(circle,#b9faff,#19bde8 45%,#075078 75%);
+  box-shadow:0 0 35px #00cfff;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 20px #00bfff}
+  50%{transform:scale(1.04);box-shadow:0 0 40px #00dfff}
+}
+.status{color:#6eeaff;margin:20px 0;font-size:14px}
+button{
+  border:1px solid #35dfff;
+  background:#071c2b;color:#a9f3ff;
+  padding:14px 20px;border-radius:10px;
+  font-size:15px;cursor:pointer;
+  box-shadow:0 0 12px #00bfff33;
+}
+button:active{background:#123c52}
+.voice{width:100%;margin-bottom:12px}
+.input-area{display:flex;gap:8px;margin-top:18px}
+input{
+  flex:1;min-width:0;padding:14px;
+  border-radius:9px;border:1px solid #287c9b;
+  background:#071522;color:white;font-size:15px;
+}
+#send{padding:12px}
+.response{
+  min-height:65px;margin-top:22px;padding:16px;
+  border:1px solid #17445a;border-radius:10px;
+  background:#061522;color:#c5eefa;
+  text-align:left;line-height:1.5;
+}
+.footer{font-size:11px;color:#587b8c;margin-top:25px}
+</style>
+</head>
+
+<body>
+<main class="app">
+  <h1>JARVIS</h1>
+  <div class="subtitle">PERSONAL ASSISTANT 2.0</div>
+
+  <div class="reactor">
+    <div class="core"></div>
+  </div>
+
+  <div class="status" id="status">SISTEMA INICIALIZADO</div>
+
+  <button class="voice" id="voiceButton" onclick="startListening()">
+    🎙️ CONVERSAR COM JARVIS
+  </button>
+
+  <div class="input-area">
+    <input id="command" type="text" placeholder="Digite seu comando...">
+    <button id="send" onclick="sendCommand()">ENVIAR</button>
+  </div>
+
+  <div class="response" id="response">
+    Aguardando comando, senhor Aquiles.
+  </div>
+
+  <div class="footer">JARVIS MINI 2.0 • SISTEMA ONLINE</div>
+</main>
+
+<script>
+const statusText = document.getElementById("status");
+const responseBox = document.getElementById("response");
+const commandInput = document.getElementById("command");
+
+function speak(text){
+  if(!("speechSynthesis" in window)){
+    statusText.textContent = "VOZ NÃO DISPONÍVEL";
+    return;
+  }
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "pt-BR";
+  speech.rate = 0.92;
+  speech.pitch = 0.75;
+  speech.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+  const brazilianVoice = voices.find(v =>
+    v.lang.toLowerCase().includes("pt-br")
+  );
+
+  if(brazilianVoice) speech.voice = brazilianVoice;
+
+  window.speechSynthesis.speak(speech);
+}
+
+function answer(text){
+  responseBox.textContent = text;
+  statusText.textContent = "JARVIS RESPONDENDO";
+  speak(text);
+}
+
+function processCommand(command){
+  const text = command.toLowerCase().trim();
+
+  if(!text) return;
+
+  statusText.textContent = "PROCESSANDO COMANDO";
+
+  if(text.includes("olá") || text.includes("oi") || text.includes("bom dia") || text.includes("boa noite")){
+    answer("Saudações, senhor Aquiles. JARVIS MINI 2.0 operacional. Como posso ajudar?");
+  }
+  else if(text.includes("seu nome") || text.includes("quem é você")){
+    answer("Sou o JARVIS MINI 2.0, seu assistente pessoal.");
+  }
+  else if(text.includes("horas") || text.includes("horário")){
+    const now = new Date();
+    answer("Agora são " + now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) + ".");
+  }
+  else if(text.includes("data") || text.includes("dia de hoje")){
+    const now = new Date();
+    answer("Hoje é " + now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}) + ".");
+  }
+  else if(text.includes("obrigado") || text.includes("obrigada")){
+    answer("À disposição, senhor Aquiles.");
+  }
+  else if(text.includes("parar") || text.includes("silêncio")){
+    window.speechSynthesis.cancel();
+    responseBox.textContent = "Áudio interrompido.";
+    statusText.textContent = "EM ESPERA";
+  }
+  else{
+    answer("Comando recebido, senhor Aquiles. Ainda não tenho conexão com uma inteligência artificial externa nesta versão. Posso executar os comandos básicos disponíveis.");
+  }
+
+  if(!text.includes("parar") && !text.includes("silêncio")){
+    setTimeout(() => {
+      statusText.textContent = "SISTEMA EM ESPERA";
+    },2500);
+  }
+}
+
+function sendCommand(){
+  const command = commandInput.value;
+  if(!command.trim()) return;
+  commandInput.value = "";
+  processCommand(command);
+}
+
+commandInput.addEventListener("keydown", event => {
+  if(event.key === "Enter") sendCommand();
+});
+
+function startListening(){
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if(!SpeechRecognition){
+    answer("O reconhecimento de voz não está disponível neste navegador. Tente utilizar o Google Chrome.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "pt-BR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusText.textContent = "OUVINDO, SENHOR AQUILES...";
+  };
+
+  recognition.onresult = event => {
+    const spokenText = event.results[0][0].transcript;
+    responseBox.textContent = "Você: " + spokenText;
+    processCommand(spokenText);
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "NÃO FOI POSSÍVEL OUVIR";
+    responseBox.textContent = "Verifique a permissão do microfone e tente novamente.";
+  };
+
+  recognition.onend = () => {
+    if(statusText.textContent.includes("OUVINDO")){
+      statusText.textContent = "SISTEMA EM ESPERA";
+    }
+  };
+
+  recognition.start();
+}
+
+window.speechSynthesis?.getVoices();
+</script>
+</body>
+</html>
